@@ -24,7 +24,7 @@ body {
   border-bottom: 1px solid var(--line);
   position: sticky; top: 0; z-index: 5;
 }
-.logo { width: 46px; height: 46px; flex: none; }
+.logo { height: 54px; width: auto; flex: none; }
 .school { flex: 1; min-width: 0; }
 .school-th { font-weight: 700; font-size: 14px; line-height: 1.3; }
 .school-en { font-size: 11px; color: var(--muted); line-height: 1.3; }
