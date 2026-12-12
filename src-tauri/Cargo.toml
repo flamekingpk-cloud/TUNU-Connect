@@ -1,6 +1,6 @@
 [package]
 name = "tunu-connect"
-version = "0.0.1"
+version = "0.0.2"
 description = "TUNU Connect - School announcements and map"
 edition = "2021"
 
@@ -16,6 +16,7 @@ tauri = { version = "2", features = [] }
 tauri-plugin-notification = "2"
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
+sha2 = "0.10"
 
 [profile.release]
 opt-level = "s"
