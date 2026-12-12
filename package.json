@@ -1,4 +1,11 @@
-node_modules/
-src-tauri/target/
-src-tauri/gen/
-src-tauri/icons/
+{
+  "name": "tunu-connect",
+  "version": "0.0.1",
+  "private": true,
+  "scripts": {
+    "tauri": "tauri"
+  },
+  "devDependencies": {
+    "@tauri-apps/cli": "^2"
+  }
+}
