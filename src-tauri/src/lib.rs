@@ -1,3 +1,5 @@
+mod auth;
+
 use serde::Serialize;
 use std::sync::Mutex;
 use std::time::{SystemTime, UNIX_EPOCH};
@@ -6,7 +8,7 @@ use tauri::State;
 // ---------------------------------------------------------------------------
 // Push Notification (Firebase Cloud Messaging) - PLACEHOLDER
 // ---------------------------------------------------------------------------
-// เวอร์ชัน 0.0.1 Alpha ใช้การแจ้งเตือนในเครื่อง (Tauri Notification Plugin) เท่านั้น
+// เวอร์ชัน 0.0.2 Alpha ใช้การแจ้งเตือนในเครื่อง (Tauri Notification Plugin) เท่านั้น
 // หากต้องการส่งแจ้งเตือนไปยังทุกเครื่องจากเซิร์ฟเวอร์ในอนาคต:
 //   1) สร้างโปรเจกต์ที่ https://console.firebase.google.com แล้วเพิ่มแอป Android
 //      ด้วย package name: th.ac.tunu.connect
@@ -214,7 +216,7 @@ fn create_test_announcement(state: State<AppState>) -> Announcement {
     let item = ann(
         id,
         "ทดสอบการแจ้งเตือน TUNU Connect",
-        "นี่คือประกาศทดสอบจากแอปเวอร์ชัน 0.0.1 Alpha หากคุณเห็นข้อความนี้แสดงว่าระบบแจ้งเตือนทำงานปกติ",
+        "นี่คือประกาศทดสอบจากแอปเวอร์ชัน 0.0.2 Alpha หากคุณเห็นข้อความนี้แสดงว่าระบบแจ้งเตือนทำงานปกติ",
         "ทั่วไป",
         &date,
         &time,
@@ -235,6 +237,10 @@ fn get_places() -> Vec<Place> {
 pub fn run() {
     tauri::Builder::default()
         .plugin(tauri_plugin_notification::init())
+        .setup(|app| {
+            auth::init(app)?;
+            Ok(())
+        })
         .manage(AppState {
             announcements: Mutex::new(mock_announcements()),
         })
@@ -244,7 +250,12 @@ pub fn run() {
             get_announcements,
             get_announcement_dates,
             create_test_announcement,
-            get_places
+            get_places,
+            auth::get_session,
+            auth::check_student_id,
+            auth::login,
+            auth::logout,
+            auth::update_profile
         ])
         .run(tauri::generate_context!())
         .expect("error while running TUNU Connect");
