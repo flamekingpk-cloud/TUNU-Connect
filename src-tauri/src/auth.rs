@@ -1,199 +1,196 @@
-// TUNU Connect 0.0.2 Alpha - เข้าสู่ระบบ และตั้งค่าโปรไฟล์
-// ใช้ตัวช่วย $, call, toast, esc จาก main.js (โหลดก่อนไฟล์นี้)
+// TUNU Connect 0.0.2 Alpha - บัญชีผู้ใช้ (เก็บในเครื่องเท่านั้น)
+//
+// ข้อจำกัดของเวอร์ชัน Alpha: ข้อมูลบัญชีอยู่ในไฟล์ในเครื่องนี้ ไม่มีเซิร์ฟเวอร์กลาง
+// จึงตรวจ "รหัสนักเรียนห้ามซ้ำ" ได้เฉพาะในเครื่องเดียวกัน และสิทธิ์ Admin
+// (รหัส 13380) ยังไม่ปลอดภัยจริง ต้องย้ายไปตรวจที่เซิร์ฟเวอร์ในเวอร์ชันถัดไป
+use serde::{Deserialize, Serialize};
+use sha2::{Digest, Sha256};
+use std::{
+    fs,
+    path::PathBuf,
+    sync::Mutex,
+    time::{SystemTime, UNIX_EPOCH},
+};
+use tauri::{Manager, State};
 
-let me = null;          // โปรไฟล์ปัจจุบันจาก Rust
-let editAvatar = null;  // รูปที่กำลังแก้ไขในหน้าตั้งค่า (data URL หรือ null)
-let editTheme = "light";
-let loginId = "";
+const ADMIN_ID: &str = "13380";
 
-function applyTheme(t) {
-  const theme = t === "dark" ? "dark" : "light";
-  document.documentElement.dataset.theme = theme;
-  try { localStorage.setItem("tunu-theme", theme); } catch (_) { /* ไม่เป็นไร */ }
+#[derive(Serialize, Deserialize, Clone)]
+struct User {
+    student_id: String,
+    name: String,
+    salt: String,
+    hash: String,
+    #[serde(default)]
+    avatar: Option<String>,
+    #[serde(default = "default_theme")]
+    theme: String,
 }
 
-function drawAvatar(el, name, avatar) {
-  if (avatar) {
-    el.innerHTML = `<img alt="" src="${esc(avatar)}" />`;
-  } else {
-    el.textContent = (name || "?").trim().charAt(0).toUpperCase() || "?";
-  }
+fn default_theme() -> String {
+    "light".into()
 }
 
-function renderMe() {
-  drawAvatar($("me-avatar"), me.name, me.avatar);
-  $("me-name").textContent = me.display_name;
-  $("me-name").classList.toggle("admin", me.is_admin);
-  $("me-sub").textContent = "รหัสนักเรียน " + me.student_id;
+#[derive(Serialize, Deserialize, Default)]
+struct Saved {
+    users: Vec<User>,
+    session: Option<String>,
 }
 
-function enterApp(p) {
-  me = p;
-  applyTheme(p.theme);
-  renderMe();
-  $("login").hidden = true;
+pub struct AuthStore {
+    path: PathBuf,
+    data: Mutex<Saved>,
 }
 
-// ---------- เข้าสู่ระบบ ----------
-function showStep(n) {
-  $("step1").hidden = n !== 1;
-  $("step2").hidden = n !== 2;
-  $("login-err").textContent = "";
+#[derive(Serialize)]
+pub struct Profile {
+    student_id: String,
+    name: String,
+    display_name: String,
+    is_admin: bool,
+    avatar: Option<String>,
+    theme: String,
 }
 
-function showLogin() {
-  me = null;
-  $("in-id").value = "";
-  $("in-code").value = "";
-  showStep(1);
-  $("login-card").hidden = false;
-  $("login").hidden = false;
+fn profile_of(u: &User) -> Profile {
+    let is_admin = u.student_id == ADMIN_ID;
+    Profile {
+        student_id: u.student_id.clone(),
+        name: u.name.clone(),
+        display_name: if is_admin { format!("Admin {}", u.name) } else { u.name.clone() },
+        is_admin,
+        avatar: u.avatar.clone(),
+        theme: u.theme.clone(),
+    }
 }
 
-["in-id", "in-code"].forEach((id) =>
-  $(id).addEventListener("input", (e) => { e.target.value = e.target.value.replace(/\D/g, ""); })
-);
-
-$("btn-next").addEventListener("click", async () => {
-  const err = $("login-err");
-  const id = $("in-id").value.trim();
-  const name = $("in-name").value.trim();
-  err.textContent = "";
-  if (!/^\d{5}$/.test(id)) { err.textContent = "รหัสนักเรียนต้องเป็นตัวเลข 5 หลัก"; return; }
-  try {
-    const exists = await call("check_student_id", { studentId: id });
-    if (!exists && !name) { err.textContent = "กรุณากรอกชื่อ-นามสกุล"; return; }
-    loginId = id;
-    $("code-label").textContent = exists ? "รหัสผ่าน 6 หลัก" : "ตั้งรหัสผ่าน 6 หลัก";
-    $("code-hint").textContent = exists
-      ? "รหัสนี้มีบัญชีในเครื่องนี้แล้ว กรุณาใส่รหัสผ่านที่เคยตั้งไว้"
-      : "ครั้งแรกที่ใช้รหัสนี้ รหัสผ่านที่ตั้งจะใช้เข้าสู่ระบบครั้งต่อไป";
-    $("in-code").value = "";
-    showStep(2);
-    $("in-code").focus();
-  } catch (e) {
-    err.textContent = String(e);
-  }
-});
-
-async function doLogin() {
-  const err = $("login-err");
-  const code = $("in-code").value.trim();
-  err.textContent = "";
-  if (!/^\d{6}$/.test(code)) { err.textContent = "รหัสผ่านต้องเป็นตัวเลข 6 หลัก"; return; }
-  try {
-    const p = await call("login", { name: $("in-name").value.trim(), studentId: loginId, code });
-    enterApp(p);
-  } catch (e) {
-    err.textContent = String(e);
-  }
-}
-$("btn-login").addEventListener("click", doLogin);
-$("in-code").addEventListener("keydown", (e) => { if (e.key === "Enter") doLogin(); });
-$("btn-back").addEventListener("click", () => showStep(1));
-
-// ---------- ตั้งค่าโปรไฟล์ ----------
-function markTheme(t) {
-  editTheme = t;
-  $("th-light").classList.toggle("on", t === "light");
-  $("th-dark").classList.toggle("on", t === "dark");
-  applyTheme(t); // ดูตัวอย่างทันที
+fn valid_digits(s: &str, n: usize) -> bool {
+    s.len() == n && s.chars().all(|c| c.is_ascii_digit())
 }
 
-function openSettings() {
-  editAvatar = me.avatar || null;
-  $("set-name").value = me.name;
-  $("set-id").textContent = "รหัสนักเรียน " + me.student_id + (me.is_admin ? " (Admin)" : "");
-  $("set-err").textContent = "";
-  drawAvatar($("set-avatar"), me.name, editAvatar);
-  markTheme(me.theme);
-  $("btn-logout").textContent = "ออกจากระบบ";
-  $("btn-logout").dataset.armed = "";
-  $("settings").hidden = false;
+fn new_salt() -> String {
+    let n = SystemTime::now().duration_since(UNIX_EPOCH).map(|d| d.as_nanos()).unwrap_or(0);
+    let h = format!("{:x}", Sha256::digest(format!("tunu-salt-{n}").as_bytes()));
+    h[..16].to_string()
 }
-$("btn-settings").addEventListener("click", openSettings);
 
-// ปิดโดยไม่บันทึก: คืนธีมเดิม
-$("settings").addEventListener("click", (e) => {
-  if (e.target === $("settings") || e.target.closest("[data-close]")) applyTheme(me ? me.theme : "light");
-});
+fn hash_code(salt: &str, id: &str, code: &str) -> String {
+    format!("{:x}", Sha256::digest(format!("{salt}:{id}:{code}").as_bytes()))
+}
 
-$("th-light").addEventListener("click", () => markTheme("light"));
-$("th-dark").addEventListener("click", () => markTheme("dark"));
+fn persist(path: &PathBuf, data: &Saved) -> Result<(), String> {
+    let json = serde_json::to_string(data).map_err(|e| e.to_string())?;
+    let tmp = path.with_extension("tmp");
+    fs::write(&tmp, json).map_err(|e| format!("บันทึกข้อมูลไม่สำเร็จ: {e}"))?;
+    fs::rename(&tmp, path).map_err(|e| format!("บันทึกข้อมูลไม่สำเร็จ: {e}"))
+}
 
-function resizeImage(file) {
-  return new Promise((resolve, reject) => {
-    const url = URL.createObjectURL(file);
-    const img = new Image();
-    img.onload = () => {
-      const S = 256;
-      const c = document.createElement("canvas");
-      c.width = c.height = S;
-      const side = Math.min(img.width, img.height);
-      c.getContext("2d").drawImage(img, (img.width - side) / 2, (img.height - side) / 2, side, side, 0, 0, S, S);
-      URL.revokeObjectURL(url);
-      resolve(c.toDataURL("image/jpeg", 0.85));
+pub fn init(app: &tauri::App) -> Result<(), Box<dyn std::error::Error>> {
+    let dir = app.path().app_data_dir()?;
+    fs::create_dir_all(&dir)?;
+    let path = dir.join("tunu_accounts.json");
+    let data = fs::read_to_string(&path)
+        .ok()
+        .and_then(|s| serde_json::from_str::<Saved>(&s).ok())
+        .unwrap_or_default();
+    app.manage(AuthStore { path, data: Mutex::new(data) });
+    Ok(())
+}
+
+// ---------------------------------------------------------------------------
+// Commands
+// ---------------------------------------------------------------------------
+#[tauri::command]
+pub fn get_session(store: State<AuthStore>) -> Option<Profile> {
+    let d = store.data.lock().unwrap();
+    let id = d.session.as_ref()?;
+    d.users.iter().find(|u| &u.student_id == id).map(profile_of)
+}
+
+/// true = รหัสนี้มีบัญชีในเครื่องแล้ว (ต้องใส่รหัสผ่านเดิม), false = สมัครใหม่
+#[tauri::command]
+pub fn check_student_id(store: State<AuthStore>, student_id: String) -> Result<bool, String> {
+    if !valid_digits(&student_id, 5) {
+        return Err("รหัสนักเรียนต้องเป็นตัวเลข 5 หลัก".into());
+    }
+    let d = store.data.lock().unwrap();
+    Ok(d.users.iter().any(|u| u.student_id == student_id))
+}
+
+#[tauri::command]
+pub fn login(store: State<AuthStore>, name: String, student_id: String, code: String) -> Result<Profile, String> {
+    if !valid_digits(&student_id, 5) {
+        return Err("รหัสนักเรียนต้องเป็นตัวเลข 5 หลัก".into());
+    }
+    if !valid_digits(&code, 6) {
+        return Err("รหัสผ่านต้องเป็นตัวเลข 6 หลัก".into());
+    }
+    let mut d = store.data.lock().unwrap();
+    let idx = match d.users.iter().position(|u| u.student_id == student_id) {
+        Some(i) => {
+            let u = &d.users[i];
+            if hash_code(&u.salt, &u.student_id, &code) != u.hash {
+                return Err("รหัสผ่านไม่ถูกต้อง".into());
+            }
+            i
+        }
+        None => {
+            let name = name.trim();
+            if name.is_empty() {
+                return Err("กรุณากรอกชื่อ-นามสกุล".into());
+            }
+            let salt = new_salt();
+            let hash = hash_code(&salt, &student_id, &code);
+            d.users.push(User {
+                student_id: student_id.clone(),
+                name: name.chars().take(60).collect(),
+                salt,
+                hash,
+                avatar: None,
+                theme: default_theme(),
+            });
+            d.users.len() - 1
+        }
     };
-    img.onerror = () => { URL.revokeObjectURL(url); reject(new Error("เปิดรูปนี้ไม่ได้")); };
-    img.src = url;
-  });
+    d.session = Some(student_id);
+    persist(&store.path, &d)?;
+    Ok(profile_of(&d.users[idx]))
 }
 
-$("btn-photo").addEventListener("click", () => $("photo-input").click());
-$("photo-input").addEventListener("change", async (e) => {
-  const f = e.target.files && e.target.files[0];
-  e.target.value = "";
-  if (!f) return;
-  try {
-    editAvatar = await resizeImage(f);
-    drawAvatar($("set-avatar"), $("set-name").value || me.name, editAvatar);
-  } catch (err) {
-    $("set-err").textContent = String(err.message || err);
-  }
-});
-$("btn-photo-del").addEventListener("click", () => {
-  editAvatar = null;
-  drawAvatar($("set-avatar"), $("set-name").value || me.name, null);
-});
+#[tauri::command]
+pub fn logout(store: State<AuthStore>) -> Result<(), String> {
+    let mut d = store.data.lock().unwrap();
+    d.session = None;
+    persist(&store.path, &d)
+}
 
-$("btn-save").addEventListener("click", async () => {
-  const name = $("set-name").value.trim();
-  if (!name) { $("set-err").textContent = "กรุณากรอกชื่อ-นามสกุล"; return; }
-  try {
-    me = await call("update_profile", { name, avatar: editAvatar, theme: editTheme });
-    applyTheme(me.theme);
-    renderMe();
-    $("settings").hidden = true;
-    toast("บันทึกโปรไฟล์แล้ว");
-  } catch (e) {
-    $("set-err").textContent = String(e);
-  }
-});
-
-// แตะสองครั้งเพื่อออกจากระบบ (กันกดพลาด)
-$("btn-logout").addEventListener("click", async () => {
-  const b = $("btn-logout");
-  if (!b.dataset.armed) {
-    b.dataset.armed = "1";
-    b.textContent = "แตะอีกครั้งเพื่อยืนยันออกจากระบบ";
-    return;
-  }
-  try {
-    await call("logout");
-    $("settings").hidden = true;
-    $("in-name").value = "";
-    showLogin();
-  } catch (e) {
-    $("set-err").textContent = String(e);
-  }
-});
-
-// ---------- เริ่มต้น ----------
-(async function bootAuth() {
-  try {
-    const p = await call("get_session");
-    if (p) enterApp(p); else showLogin();
-  } catch (_) {
-    showLogin();
-  }
-})();
+#[tauri::command]
+pub fn update_profile(
+    store: State<AuthStore>,
+    name: String,
+    avatar: Option<String>,
+    theme: String,
+) -> Result<Profile, String> {
+    let name = name.trim();
+    if name.is_empty() {
+        return Err("กรุณากรอกชื่อ-นามสกุล".into());
+    }
+    if theme != "light" && theme != "dark" {
+        return Err("ธีมไม่ถูกต้อง".into());
+    }
+    let avatar = avatar.filter(|a| !a.is_empty());
+    if let Some(a) = &avatar {
+        if !a.starts_with("data:image/") || a.len() > 400_000 {
+            return Err("รูปโปรไฟล์ไม่ถูกต้องหรือใหญ่เกินไป".into());
+        }
+    }
+    let mut d = store.data.lock().unwrap();
+    let id = d.session.clone().ok_or("ยังไม่ได้เข้าสู่ระบบ")?;
+    let u = d.users.iter_mut().find(|u| u.student_id == id).ok_or("ไม่พบบัญชี")?;
+    u.name = name.chars().take(60).collect();
+    u.avatar = avatar;
+    u.theme = theme;
+    let p = profile_of(u);
+    persist(&store.path, &d)?;
+    Ok(p)
+}
