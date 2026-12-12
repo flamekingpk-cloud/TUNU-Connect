@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <title>TUNU Connect</title>
+  <script>try{var t=localStorage.getItem("tunu-theme");if(t==="dark")document.documentElement.dataset.theme="dark";}catch(e){}</script>
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
@@ -13,10 +14,19 @@
       <div class="school-th">โรงเรียนเตรียมอุดมศึกษาน้อมเกล้า อุตรดิตถ์</div>
       <div class="school-en">Triam Udom Suksa Nomklao Uttaradit School</div>
     </div>
-    <span class="ver" id="ver">v0.0.1 Alpha</span>
+    <span class="ver" id="ver">v0.0.2 Alpha</span>
   </header>
 
   <main>
+    <section class="me" aria-label="โปรไฟล์ของฉัน">
+      <div id="me-avatar" class="avatar"></div>
+      <div class="me-text">
+        <div id="me-name" class="me-name"></div>
+        <div id="me-sub" class="meta"></div>
+      </div>
+      <button id="btn-settings" class="btn btn-blue small">ตั้งค่า</button>
+    </section>
+
     <section class="panel" aria-labelledby="ann-h">
       <h2 id="ann-h">ประกาศโรงเรียน</h2>
       <article id="latest" class="latest" aria-live="polite">กำลังโหลดประกาศ…</article>
@@ -113,7 +123,69 @@
     </div>
   </div>
 
+  <!-- ตั้งค่าโปรไฟล์ -->
+  <div id="settings" class="sheet" hidden>
+    <div class="sheet-body" role="dialog" aria-modal="true" aria-labelledby="set-h">
+      <div class="sheet-head">
+        <h3 id="set-h">ตั้งค่าโปรไฟล์</h3>
+        <button class="close" data-close aria-label="ปิด">✕</button>
+      </div>
+      <div class="set-avatar">
+        <div id="set-avatar" class="avatar lg"></div>
+        <div class="set-avatar-btns">
+          <button id="btn-photo" class="btn btn-blue small">เลือกรูป</button>
+          <button id="btn-photo-del" class="btn btn-ghost small">ลบรูป</button>
+        </div>
+        <input type="file" id="photo-input" accept="image/*" hidden />
+      </div>
+      <label class="lbl-f">ชื่อ-นามสกุล
+        <input id="set-name" class="field" type="text" maxlength="60" autocomplete="off" />
+      </label>
+      <p class="meta" id="set-id"></p>
+      <div class="lbl-f">ธีม</div>
+      <div class="seg" role="group" aria-label="ธีม">
+        <button id="th-light" data-theme="light">สว่าง</button>
+        <button id="th-dark" data-theme="dark">มืด</button>
+      </div>
+      <p id="set-err" class="err" role="alert"></p>
+      <div class="actions">
+        <button id="btn-save" class="btn btn-pink">บันทึก</button>
+        <button id="btn-logout" class="btn btn-ghost">ออกจากระบบ</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- เข้าสู่ระบบ -->
+  <div id="login" class="login">
+    <img class="login-logo" src="logo.png" alt="ตราโรงเรียน" />
+    <div id="login-card" class="login-card" hidden>
+      <h1>TUNU Connect</h1>
+      <p class="meta login-sub">เข้าสู่ระบบด้วยรหัสนักเรียน</p>
+
+      <div id="step1">
+        <label class="lbl-f">ชื่อ-นามสกุล
+          <input id="in-name" class="field" type="text" maxlength="60" autocomplete="off" />
+        </label>
+        <label class="lbl-f">รหัสนักเรียน 5 หลัก
+          <input id="in-id" class="field" type="text" inputmode="numeric" maxlength="5" autocomplete="off" />
+        </label>
+        <button id="btn-next" class="btn btn-pink full">ถัดไป</button>
+      </div>
+
+      <div id="step2" hidden>
+        <label class="lbl-f"><span id="code-label">รหัสผ่าน 6 หลัก</span>
+          <input id="in-code" class="field" type="password" inputmode="numeric" maxlength="6" autocomplete="off" />
+        </label>
+        <p id="code-hint" class="meta"></p>
+        <button id="btn-login" class="btn btn-pink full">เข้าสู่ระบบ</button>
+        <button id="btn-back" class="btn btn-ghost full">ย้อนกลับ</button>
+      </div>
+      <p id="login-err" class="err" role="alert"></p>
+    </div>
+  </div>
+
   <div id="toast" class="toast" hidden></div>
   <script src="main.js"></script>
+  <script src="auth.js"></script>
 </body>
 </html>
