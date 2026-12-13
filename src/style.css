@@ -169,3 +169,56 @@ html[data-theme="dark"] .err { color: #ff9a9a; }
 }
 .login-card h1 { margin: 0; font-size: 22px; text-align: center; }
 .login-sub { text-align: center; margin: 2px 0 8px; }
+
+/* ===== 0.0.2: ไอคอนหัวแอป ธีมสี รูปพื้นหลัง ตั้งค่า จดหมาย ===== */
+:root { --tint: rgba(251, 252, 255, .8); }
+html[data-theme="dark"] { --tint: rgba(18, 22, 43, .82); }
+body { min-height: 100vh; }
+body.has-bg {
+  background-image: linear-gradient(var(--tint), var(--tint)), var(--bg-img);
+  background-size: cover; background-position: center; background-attachment: fixed;
+}
+.top { flex-direction: column; align-items: stretch; gap: 6px; }
+.top-icons { display: flex; justify-content: flex-end; gap: 6px; }
+.top-brand { display: flex; align-items: center; gap: 10px; }
+.icon-btn {
+  position: relative; width: 42px; height: 42px; border: 1px solid var(--line); border-radius: 12px;
+  background: var(--card); color: var(--ink); display: grid; place-items: center; cursor: pointer; padding: 0;
+}
+.icon-btn:active { filter: brightness(.92); }
+.icon-btn:focus-visible { outline: 3px solid #ffb703; outline-offset: 2px; }
+.dot {
+  position: absolute; top: -5px; right: -5px; min-width: 18px; height: 18px; padding: 0 5px;
+  border-radius: 9px; background: #e53935; color: #fff; font-size: 11px; font-weight: 700;
+  display: grid; place-items: center;
+}
+.sheet-body.tall { max-height: 94vh; min-height: 60vh; }
+.set-sec { border-top: 1px solid var(--line); padding: 12px 0 14px; }
+.set-sec h4 { margin: 0 0 4px; font-size: 16px; }
+.set-sec details { border: 1px solid var(--line); border-radius: 12px; padding: 4px 12px 12px; margin-top: 8px; }
+.set-sec summary { min-height: 44px; display: flex; align-items: center; font-weight: 600; cursor: pointer; }
+.swatches { display: flex; flex-wrap: wrap; gap: 10px; }
+.sw { width: 40px; height: 40px; border-radius: 50%; border: 2px solid var(--line); cursor: pointer; padding: 0; }
+.sw.on { outline: 3px solid var(--ink); outline-offset: 2px; }
+.color-in { display: block; width: 100%; height: 44px; margin-top: 4px; padding: 2px; border: 1px solid var(--line); border-radius: 10px; background: var(--card); }
+.actions.tight { margin-top: 4px; }
+.center { text-align: center; }
+.ver-line { margin: 14px 0 0; }
+.btn.danger { color: #c62828; border-color: #c62828; }
+html[data-theme="dark"] .btn.danger { color: #ff9a9a; border-color: #ff9a9a; }
+.link-btn { display: block; margin: 12px auto 0; background: none; border: 0; color: var(--link); font: inherit; font-size: 14px; min-height: 40px; cursor: pointer; text-decoration: underline; }
+textarea.field { resize: vertical; line-height: 1.5; }
+.type-card {
+  display: block; width: 100%; text-align: left; margin-top: 10px; padding: 14px; font: inherit;
+  background: var(--card); color: var(--ink); border: 1px solid var(--line); border-radius: 14px; cursor: pointer;
+}
+.type-card span { display: block; font-size: 13px; color: var(--muted); margin-top: 2px; }
+.type-card:active { filter: brightness(.95); }
+.type-card:focus-visible { outline: 3px solid #ffb703; outline-offset: 2px; }
+.tabs { margin: 10px 0; }
+.mail-item { border-top: 1px solid var(--line); }
+.mail-head { display: flex; align-items: flex-start; gap: 8px; width: 100%; text-align: left; background: none; border: 0; color: var(--ink); font: inherit; padding: 12px 0; cursor: pointer; }
+.mail-head .t { flex: 1; min-width: 0; }
+.mail-head .t strong { display: block; font-size: 15px; overflow-wrap: anywhere; }
+.mail-head .unread { width: 10px; height: 10px; border-radius: 50%; background: #e53935; margin-top: 8px; flex: none; }
+.mail-body { padding: 0 0 12px; font-size: 14px; white-space: pre-wrap; overflow-wrap: anywhere; }
