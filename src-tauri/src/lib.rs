@@ -255,7 +255,13 @@ pub fn run() {
             auth::check_student_id,
             auth::login,
             auth::logout,
-            auth::update_profile
+            auth::update_profile,
+            auth::update_theme,
+            auth::change_password,
+            auth::set_email,
+            auth::get_inbox,
+            auth::mark_read,
+            auth::submit_complaint
         ])
         .run(tauri::generate_context!())
         .expect("error while running TUNU Connect");
