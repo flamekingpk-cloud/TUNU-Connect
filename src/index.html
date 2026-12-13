@@ -9,12 +9,28 @@
 </head>
 <body>
   <header class="top">
-    <img class="logo" src="logo.png" alt="ตราโรงเรียน" />
-    <div class="school">
-      <div class="school-th">โรงเรียนเตรียมอุดมศึกษาน้อมเกล้า อุตรดิตถ์</div>
-      <div class="school-en">Triam Udom Suksa Nomklao Uttaradit School</div>
+    <div class="top-icons">
+      <button id="btn-mail" class="icon-btn" aria-label="จดหมาย">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+        <span id="mail-badge" class="dot" hidden>0</span>
+      </button>
+      <button id="btn-complaint" class="icon-btn" aria-label="คำร้อง">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+      </button>
+      <button id="btn-teachers" class="icon-btn" aria-label="รายชื่อคณะครู">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+      </button>
+      <button id="btn-settings" class="icon-btn" aria-label="ตั้งค่า">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+      </button>
     </div>
-    <span class="ver" id="ver">v0.0.2 Alpha</span>
+    <div class="top-brand">
+      <img class="logo" src="logo.png" alt="ตราโรงเรียน" />
+      <div class="school">
+        <div class="school-th">โรงเรียนเตรียมอุดมศึกษาน้อมเกล้า อุตรดิตถ์</div>
+        <div class="school-en">Triam Udom Suksa Nomklao Uttaradit School</div>
+      </div>
+    </div>
   </header>
 
   <main>
@@ -24,7 +40,6 @@
         <div id="me-name" class="me-name"></div>
         <div id="me-sub" class="meta"></div>
       </div>
-      <button id="btn-settings" class="btn btn-blue small">ตั้งค่า</button>
     </section>
 
     <section class="panel" aria-labelledby="ann-h">
@@ -123,35 +138,147 @@
     </div>
   </div>
 
-  <!-- ตั้งค่าโปรไฟล์ -->
+  <!-- ตั้งค่า -->
   <div id="settings" class="sheet" hidden>
-    <div class="sheet-body" role="dialog" aria-modal="true" aria-labelledby="set-h">
+    <div class="sheet-body tall" role="dialog" aria-modal="true" aria-labelledby="set-h">
       <div class="sheet-head">
-        <h3 id="set-h">ตั้งค่าโปรไฟล์</h3>
+        <h3 id="set-h">ตั้งค่า</h3>
         <button class="close" data-close aria-label="ปิด">✕</button>
       </div>
-      <div class="set-avatar">
-        <div id="set-avatar" class="avatar lg"></div>
-        <div class="set-avatar-btns">
-          <button id="btn-photo" class="btn btn-blue small">เลือกรูป</button>
-          <button id="btn-photo-del" class="btn btn-ghost small">ลบรูป</button>
+
+      <section class="set-sec">
+        <h4>โปรไฟล์</h4>
+        <div class="set-avatar">
+          <div id="set-avatar" class="avatar lg"></div>
+          <div class="set-avatar-btns">
+            <button id="btn-photo" class="btn btn-blue small">เลือกรูป</button>
+            <button id="btn-photo-del" class="btn btn-ghost small">ลบรูป</button>
+          </div>
+          <input type="file" id="photo-input" accept="image/*" hidden />
         </div>
-        <input type="file" id="photo-input" accept="image/*" hidden />
+        <label class="lbl-f">ชื่อ-นามสกุล
+          <input id="set-name" class="field" type="text" maxlength="60" autocomplete="off" />
+        </label>
+        <p class="meta" id="set-id"></p>
+        <p id="prof-err" class="err" role="alert"></p>
+        <button id="btn-save" class="btn btn-pink full">บันทึกโปรไฟล์</button>
+      </section>
+
+      <section class="set-sec">
+        <h4>ธีม</h4>
+        <div class="lbl-f">โหมด</div>
+        <div class="seg" role="group" aria-label="โหมด">
+          <button id="th-light">สว่าง</button>
+          <button id="th-dark">มืด</button>
+        </div>
+        <div class="lbl-f">สี</div>
+        <div id="swatches" class="swatches" role="group" aria-label="เลือกสี"></div>
+        <label class="lbl-f">เลือกสีเอง
+          <input id="custom-color" type="color" value="#e8467c" class="color-in" />
+        </label>
+        <div class="lbl-f">รูปพื้นหลังจากเครื่อง</div>
+        <div class="actions tight">
+          <button id="btn-bg" class="btn btn-blue small">เลือกรูป</button>
+          <button id="btn-bg-del" class="btn btn-ghost small">ลบรูปพื้นหลัง</button>
+        </div>
+        <input type="file" id="bg-input" accept="image/*" hidden />
+        <p id="theme-err" class="err" role="alert"></p>
+        <button id="btn-theme-save" class="btn btn-pink full">บันทึกธีม</button>
+      </section>
+
+      <section class="set-sec">
+        <h4>บัญชี</h4>
+        <details>
+          <summary>รหัสผ่าน</summary>
+          <label class="lbl-f">รหัสผ่านเดิม
+            <input id="pw-old" class="field" type="password" inputmode="numeric" maxlength="6" autocomplete="off" />
+          </label>
+          <label class="lbl-f">รหัสผ่านใหม่ 6 หลัก
+            <input id="pw-new" class="field" type="password" inputmode="numeric" maxlength="6" autocomplete="off" />
+          </label>
+          <label class="lbl-f">ยืนยันรหัสผ่านใหม่
+            <input id="pw-new2" class="field" type="password" inputmode="numeric" maxlength="6" autocomplete="off" />
+          </label>
+          <p id="pw-err" class="err" role="alert"></p>
+          <button id="btn-pw" class="btn btn-pink full">เปลี่ยนรหัสผ่าน</button>
+        </details>
+        <details>
+          <summary>อีเมล</summary>
+          <p id="email-now" class="meta"></p>
+          <label class="lbl-f">อีเมล
+            <input id="email-in" class="field" type="email" maxlength="120" autocomplete="off" />
+          </label>
+          <label class="lbl-f">ยืนยันรหัสผ่านของแอป
+            <input id="email-pw" class="field" type="password" inputmode="numeric" maxlength="6" autocomplete="off" />
+          </label>
+          <p class="hint">อีเมลนี้ไว้ใช้กู้รหัสผ่านเมื่อลืม (การส่งอีเมลกู้รหัสจะเปิดใช้เมื่อมีเซิร์ฟเวอร์ ในเวอร์ชันทดสอบนี้บันทึกอีเมลไว้ก่อน)</p>
+          <p id="email-err" class="err" role="alert"></p>
+          <button id="btn-email" class="btn btn-pink full">เชื่อมอีเมล</button>
+          <button id="btn-email-del" class="btn btn-ghost full">ยกเลิกการเชื่อมอีเมล</button>
+        </details>
+      </section>
+
+      <button id="btn-logout" class="btn btn-ghost full danger">ออกจากระบบ</button>
+      <p class="meta center ver-line">เวอร์ชันแอป <span id="ver">v0.0.2 Alpha</span></p>
+    </div>
+  </div>
+
+  <!-- คำร้อง -->
+  <div id="complaint" class="sheet" hidden>
+    <div class="sheet-body" role="dialog" aria-modal="true" aria-labelledby="cp-h">
+      <div class="sheet-head">
+        <h3 id="cp-h">คำร้อง</h3>
+        <button class="close" data-close aria-label="ปิด">✕</button>
       </div>
-      <label class="lbl-f">ชื่อ-นามสกุล
-        <input id="set-name" class="field" type="text" maxlength="60" autocomplete="off" />
-      </label>
-      <p class="meta" id="set-id"></p>
-      <div class="lbl-f">ธีม</div>
-      <div class="seg" role="group" aria-label="ธีม">
-        <button id="th-light" data-theme="light">สว่าง</button>
-        <button id="th-dark" data-theme="dark">มืด</button>
+      <div id="cp-step1">
+        <p class="meta">เลือกว่าต้องการร้องเรียนเรื่องอะไร</p>
+        <button class="type-card" data-kind="school">
+          <strong>🏫 ร้องเรียนเกี่ยวกับโรงเรียน</strong>
+          <span>เช่น ห้องน้ำหรืออุปกรณ์ชำรุด ส่งถึงจดหมายคณะครู</span>
+        </button>
+        <button class="type-card" data-kind="app">
+          <strong>📱 ร้องเรียนเกี่ยวกับระบบแอป</strong>
+          <span>เช่น แอปมีข้อผิดพลาด ส่งถึงจดหมาย Admin</span>
+        </button>
       </div>
-      <p id="set-err" class="err" role="alert"></p>
-      <div class="actions">
-        <button id="btn-save" class="btn btn-pink">บันทึก</button>
-        <button id="btn-logout" class="btn btn-ghost">ออกจากระบบ</button>
+      <div id="cp-step2" hidden>
+        <p id="cp-kind" class="badge"></p>
+        <label class="lbl-f">หัวข้อ
+          <input id="cp-subject" class="field" type="text" maxlength="80" autocomplete="off" />
+        </label>
+        <label class="lbl-f">รายละเอียด
+          <textarea id="cp-details" class="field" rows="5" maxlength="1000"></textarea>
+        </label>
+        <p id="cp-err" class="err" role="alert"></p>
+        <button id="btn-cp-send" class="btn btn-pink full">ส่งคำร้อง</button>
+        <button id="btn-cp-back" class="btn btn-ghost full">ย้อนกลับ</button>
       </div>
+    </div>
+  </div>
+
+  <!-- จดหมาย -->
+  <div id="mail" class="sheet" hidden>
+    <div class="sheet-body tall" role="dialog" aria-modal="true" aria-labelledby="mail-h">
+      <div class="sheet-head">
+        <h3 id="mail-h">จดหมาย</h3>
+        <button class="close" data-close aria-label="ปิด">✕</button>
+      </div>
+      <div id="mail-tabs" class="seg tabs" hidden>
+        <button id="tab-mine" class="on">ของฉัน</button>
+        <button id="tab-admin">คำร้องระบบแอป</button>
+      </div>
+      <div id="mail-list" class="hist-list"></div>
+    </div>
+  </div>
+
+  <!-- รายชื่อคณะครู -->
+  <div id="teachers" class="sheet" hidden>
+    <div class="sheet-body" role="dialog" aria-modal="true" aria-labelledby="tc-h">
+      <div class="sheet-head">
+        <h3 id="tc-h">รายชื่อคณะครู</h3>
+        <button class="close" data-close aria-label="ปิด">✕</button>
+      </div>
+      <div class="empty">จะเพิ่มรายชื่อคณะครูในเวอร์ชันถัดไป</div>
     </div>
   </div>
 
@@ -179,6 +306,7 @@
         <p id="code-hint" class="meta"></p>
         <button id="btn-login" class="btn btn-pink full">เข้าสู่ระบบ</button>
         <button id="btn-back" class="btn btn-ghost full">ย้อนกลับ</button>
+        <button id="btn-forgot" class="link-btn">ลืมรหัสผ่าน?</button>
       </div>
       <p id="login-err" class="err" role="alert"></p>
     </div>
@@ -187,5 +315,6 @@
   <div id="toast" class="toast" hidden></div>
   <script src="main.js"></script>
   <script src="auth.js"></script>
+  <script src="features.js"></script>
 </body>
 </html>
