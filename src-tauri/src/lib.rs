@@ -237,6 +237,7 @@ fn get_places() -> Vec<Place> {
 pub fn run() {
     tauri::Builder::default()
         .plugin(tauri_plugin_notification::init())
+        .plugin(tauri_plugin_opener::init())
         .setup(|app| {
             auth::init(app)?;
             Ok(())
