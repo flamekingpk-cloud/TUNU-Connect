@@ -44,9 +44,10 @@
 
     <section class="panel" aria-labelledby="ann-h">
       <h2 id="ann-h">ประกาศโรงเรียน</h2>
-      <article id="latest" class="latest" aria-live="polite">กำลังโหลดประกาศ…</article>
+      <p class="hint">โพสต์ล่าสุดจากเพจ Facebook ของโรงเรียนเตรียมอุดมศึกษาน้อมเกล้า อุตรดิตถ์</p>
+      <div id="fb-feed" class="fb-feed">กำลังโหลดประกาศ…</div>
       <div class="actions">
-        <button id="btn-history" class="btn btn-blue">เลือกดูประวัติประกาศ</button>
+        <button id="btn-fb" class="btn btn-blue">เปิดเพจใน Facebook</button>
         <button id="btn-test" class="btn btn-pink">ทดสอบการแจ้งเตือน</button>
       </div>
       <p id="push-status" class="hint"></p>
@@ -108,21 +109,6 @@
 
     <p class="foot">ข้อมูลประกาศและแผนที่เป็นข้อมูลตัวอย่างสำหรับเวอร์ชันทดสอบ</p>
   </main>
-
-  <!-- ประวัติประกาศ -->
-  <div id="history" class="sheet" hidden>
-    <div class="sheet-body" role="dialog" aria-modal="true" aria-labelledby="hist-h">
-      <div class="sheet-head">
-        <h3 id="hist-h">ประวัติประกาศ</h3>
-        <button class="close" data-close aria-label="ปิด">✕</button>
-      </div>
-      <label class="date-row">เลือกวันที่
-        <input type="date" id="date-input" />
-      </label>
-      <div id="date-chips" class="chips"></div>
-      <div id="hist-list" class="hist-list"></div>
-    </div>
-  </div>
 
   <!-- การ์ดข้อมูลสถานที่ -->
   <div id="place" class="sheet" hidden>
