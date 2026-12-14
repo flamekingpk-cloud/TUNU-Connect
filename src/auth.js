@@ -77,6 +77,17 @@ function renderMe() {
   $("me-name").textContent = me.display_name;
   $("me-name").classList.toggle("admin", me.is_admin);
   $("me-sub").textContent = "รหัสนักเรียน " + me.student_id;
+  renderSettingsMain();
+}
+
+// หน้าหลักของตั้งค่า (รายการแบบ LINE)
+function renderSettingsMain() {
+  if (!me) return;
+  drawAvatar($("sp-avatar"), me.name, me.avatar);
+  $("sp-name").textContent = me.display_name;
+  $("sp-sub").textContent = "รหัสนักเรียน " + me.student_id;
+  $("sp-theme-val").textContent = me.theme === "dark" ? "มืด" : "สว่าง";
+  $("sp-email-val").textContent = me.email ? me.email : "ยังไม่ได้เชื่อม";
 }
 
 function enterApp(p) {
@@ -178,15 +189,50 @@ function openSettings() {
   ["pw-old", "pw-new", "pw-new2", "email-pw"].forEach((id) => ($(id).value = ""));
   $("email-in").value = me.email || "";
   renderEmailState();
-  $("btn-logout").textContent = "ออกจากระบบ";
+  $("logout-label").textContent = "ออกจากระบบ";
   $("btn-logout").dataset.armed = "";
+  $("set-search").value = "";
+  filterSettings("");
+  renderSettingsMain();
+  spStack = ["sp-main"];
+  spShow("sp-main");
   $("settings").hidden = false;
+  $("settings").scrollTop = 0;
 }
+
+// ---------- เปลี่ยนหน้าในตั้งค่า ----------
+let spStack = ["sp-main"];
+function spShow(id) {
+  document.querySelectorAll("#settings .spage").forEach((pg) => { pg.hidden = pg.id !== id; });
+  $("settings").scrollTop = 0;
+}
+function spGo(id) { spStack.push(id); spShow(id); }
+function spBack() {
+  const cur = spStack.length > 1 ? spStack.pop() : null;
+  if (cur === "sp-theme" && me) { applyTheme(themeOf(me)); }
+  spShow(spStack[spStack.length - 1]);
+}
+function filterSettings(q) {
+  q = q.trim().toLowerCase();
+  document.querySelectorAll("#sp-main .sp-item, #sp-main .sp-profile").forEach((el) => {
+    el.hidden = !!q && !((el.dataset.kw || "") + " " + el.textContent).toLowerCase().includes(q);
+  });
+  document.querySelectorAll("#sp-main .sp-group").forEach((g) => {
+    g.hidden = !!q && !g.querySelector(".sp-item:not([hidden]), .sp-profile:not([hidden])");
+  });
+}
+$("set-search").addEventListener("input", (e) => filterSettings(e.target.value));
 $("btn-settings").addEventListener("click", openSettings);
 
-// ปิดโดยไม่บันทึก: คืนธีมที่บันทึกไว้
+// ปุ่มย้อนกลับ/เข้าหน้าย่อย/ปิดหน้าตั้งค่า (ปิดโดยไม่บันทึก: คืนธีมที่บันทึกไว้)
 $("settings").addEventListener("click", (e) => {
-  if (me && (e.target === $("settings") || e.target.closest("[data-close]"))) applyTheme(themeOf(me));
+  const go = e.target.closest("[data-go]");
+  if (go) { spGo(go.dataset.go); return; }
+  if (e.target.closest("[data-back]")) { spBack(); return; }
+  if (e.target.closest("[data-close]")) {
+    $("settings").hidden = true;
+    if (me) applyTheme(themeOf(me));
+  }
 });
 
 // โปรไฟล์
@@ -268,6 +314,7 @@ $("btn-theme-save").addEventListener("click", async () => {
   try {
     me = await call("update_theme", { mode: draft.mode, accent: draft.accent, bgImage: draft.bg });
     applyTheme(themeOf(me));
+    renderSettingsMain();
     $("theme-err").textContent = "";
     toast("บันทึกธีมแล้ว");
   } catch (e) { $("theme-err").textContent = String(e); }
@@ -301,6 +348,7 @@ async function saveEmail(email) {
   if (!/^\d{6}$/.test(code)) { err.textContent = "กรุณายืนยันด้วยรหัสผ่านของแอป 6 หลัก"; return; }
   try {
     me = await call("set_email", { code, email });
+    renderSettingsMain();
     $("email-pw").value = "";
     $("email-in").value = me.email || "";
     renderEmailState();
@@ -319,7 +367,7 @@ $("btn-logout").addEventListener("click", async () => {
   const b = $("btn-logout");
   if (!b.dataset.armed) {
     b.dataset.armed = "1";
-    b.textContent = "แตะอีกครั้งเพื่อยืนยันออกจากระบบ";
+    $("logout-label").textContent = "แตะอีกครั้งเพื่อยืนยันออกจากระบบ";
     return;
   }
   try {
