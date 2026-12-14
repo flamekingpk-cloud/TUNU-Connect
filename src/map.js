@@ -96,6 +96,9 @@ $("z-in").addEventListener("click", () => mapZoomAt(1.5, mapCx(), mapCy()));
 $("z-out").addEventListener("click", () => mapZoomAt(1 / 1.5, mapCx(), mapCy()));
 $("z-reset").addEventListener("click", mapLayout);
 mapImg.addEventListener("load", () => { mapLayout(); positionMe(); });
+function mapImgFailed() { setStatus("โหลดภาพแผนที่ไม่ได้ กรุณาตรวจว่าอัปโหลดไฟล์ src/map.jpg ขึ้น GitHub แล้ว (ชื่อไฟล์ต้องตรงทุกตัวอักษร)"); }
+mapImg.addEventListener("error", mapImgFailed);
+if (mapImg.complete && mapImg.naturalWidth === 0) mapImgFailed();
 if (mapImg.complete) mapLayout();
 window.addEventListener("resize", () => {
   if (mapWrap.clientWidth !== mLastCw) { mapLayout(); positionMe(); }
