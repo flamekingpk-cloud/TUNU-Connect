@@ -27,59 +27,34 @@ function thaiDate(iso) {
   return `${d} ${months[m - 1]} ${y + 543}`;
 }
 
-function annHtml(a, withTitleTag) {
-  const urgent = a.category === "ด่วน" ? " urgent" : "";
-  return `<span class="badge${urgent}">${esc(a.category)}</span>
-    <${withTitleTag}>${esc(a.title)}</${withTitleTag}>
-    <p>${esc(a.body)}</p>
-    <div class="meta">ประกาศเมื่อ ${thaiDate(a.date)} เวลา ${esc(a.time)} น.</div>`;
-}
+// ---------- ประกาศโรงเรียน (เพจ Facebook) ----------
+const FB_PAGE = "https://www.facebook.com/tunuschool/";
 
-// ---------- ประกาศล่าสุด ----------
-async function loadLatest() {
+async function openExternal(url) {
   try {
-    const a = await call("get_latest_announcement");
-    $("latest").innerHTML = a ? annHtml(a, "h3") : '<div class="empty">ยังไม่มีประกาศ</div>';
+    if (tauri && tauri.opener) await tauri.opener.openUrl(url);
+    else window.open(url, "_blank");
   } catch (e) {
-    $("latest").textContent = "โหลดประกาศไม่สำเร็จ: " + e;
+    toast("เปิดลิงก์ไม่ได้: " + e);
   }
 }
 
-// ---------- ประวัติประกาศ ----------
-let historyDate = "";
-
-async function renderHistory() {
-  const list = await call("get_announcements", { date: historyDate || null });
-  $("hist-list").innerHTML = list.length
-    ? list.map((a) => `<div class="hist-item">${annHtml(a, "h4")}</div>`).join("")
-    : '<div class="empty">ไม่มีประกาศในวันที่เลือก</div>';
-  $("date-input").value = historyDate;
-  document.querySelectorAll("#date-chips .chip").forEach((c) => c.classList.toggle("on", c.dataset.date === historyDate));
+function loadFeed() {
+  const box = $("fb-feed");
+  if (!navigator.onLine) {
+    box.innerHTML = '<div class="empty">ไม่มีอินเทอร์เน็ต กรุณาเชื่อมต่อเพื่อดูประกาศล่าสุด</div>';
+    return;
+  }
+  const w = Math.min(500, Math.max(180, Math.floor(box.clientWidth) || 340));
+  const src =
+    "https://www.facebook.com/plugins/page.php?href=" + encodeURIComponent(FB_PAGE) +
+    "&tabs=timeline&width=" + w + "&height=600&small_header=true&adapt_container_width=true&hide_cover=true&show_facepile=false";
+  box.innerHTML = `<iframe title="โพสต์ล่าสุดจากเพจ Facebook ของโรงเรียน" src="${src}" scrolling="no" frameborder="0" allow="encrypted-media"></iframe>`;
 }
+window.addEventListener("online", loadFeed);
+$("btn-fb").addEventListener("click", () => openExternal(FB_PAGE));
 
-async function openHistory() {
-  const dates = await call("get_announcement_dates");
-  $("date-chips").innerHTML =
-    `<button class="chip" data-date="">ทั้งหมด</button>` +
-    dates.map((d) => `<button class="chip" data-date="${d}">${thaiDate(d)}</button>`).join("");
-  historyDate = "";
-  await renderHistory();
-  $("history").hidden = false;
-}
-
-$("btn-history").addEventListener("click", () => openHistory().catch((e) => toast("เปิดประวัติไม่ได้: " + e)));
-$("date-chips").addEventListener("click", (ev) => {
-  const chip = ev.target.closest(".chip");
-  if (!chip) return;
-  historyDate = chip.dataset.date;
-  renderHistory();
-});
-$("date-input").addEventListener("change", (ev) => {
-  historyDate = ev.target.value;
-  renderHistory();
-});
-
-// ---------- แจ้งเตือน ----------
+// ---------- แจ้งเตือน (ทดสอบ) ----------
 async function ensureNotifyPermission() {
   if (!notif) return false;
   let ok = await notif.isPermissionGranted();
@@ -89,10 +64,8 @@ async function ensureNotifyPermission() {
 
 $("btn-test").addEventListener("click", async () => {
   try {
-    const a = await call("create_test_announcement");
-    await loadLatest();
     if (await ensureNotifyPermission()) {
-      notif.sendNotification({ title: a.title, body: a.body });
+      notif.sendNotification({ title: "TUNU Connect", body: "ทดสอบการแจ้งเตือน: ระบบแจ้งเตือนทำงานปกติ" });
       toast("ส่งการแจ้งเตือนทดสอบแล้ว");
     } else {
       toast("ยังไม่ได้อนุญาตการแจ้งเตือน กรุณาเปิดในตั้งค่าแอป");
@@ -245,5 +218,6 @@ document.querySelectorAll(".sheet").forEach((s) => {
       ? "Push Notification: ตั้งค่า Firebase แล้ว"
       : "Push Notification: ยังไม่ได้ตั้งค่า Firebase (ใช้การแจ้งเตือนในเครื่องสำหรับทดสอบ)";
   } catch (_) { /* ใช้ค่าเริ่มต้นใน HTML */ }
-  await Promise.all([loadLatest(), loadMap()]);
+  loadFeed();
+  await loadMap();
 })();
